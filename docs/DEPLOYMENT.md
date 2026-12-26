@@ -1,6 +1,35 @@
 # Déploiement
 
-Le site est une application Next.js 16 en sortie **`standalone`**, sans base de données ni service externe hormis un serveur SMTP pour le formulaire de contact. Il peut être déployé sur un VPS (Node.js + Nginx + HTTPS) ou via Docker.
+Le site est une application Next.js 16, sans base de données ni service externe hormis un serveur SMTP pour le formulaire de contact. Il peut être déployé sur Vercel avec son intégration Next.js, ou sur un VPS (Node.js + Nginx + HTTPS) et via Docker avec la sortie **`standalone`**.
+
+## Déploiement sur Vercel
+
+Importer le dépôt Git et vérifier **Settings → Build and Deployment** :
+
+| Réglage | Valeur |
+| --- | --- |
+| Framework Preset | `Next.js` |
+| Root Directory | Racine du dépôt contenant `package.json` (laisser vide si le dépôt correspond à ce projet) |
+| Build Command | `npm run build` |
+| Output Directory | Valeur par défaut de Next.js ; désactiver l'override |
+| Install Command | Valeur par défaut détectée par Vercel |
+
+Le fichier `vercel.json` impose le framework Next.js, la commande de build et la sortie par défaut. La racine du projet reste un réglage du tableau de bord : ne pas sélectionner `src`, `public` ou `.next/standalone`.
+
+Dans **Settings → Environment Variables**, définir `NEXT_PUBLIC_SITE_URL=https://bmamoto.vercel.app` tant que cette adresse est le domaine public principal, puis les variables SMTP de la section 2 pour activer le formulaire. L'absence de SMTP n'empêche pas l'accueil de s'afficher. Les variables de `.env.example` ne sont pas importées automatiquement par Vercel.
+
+Pousser les changements sur la branche de production connectée à Vercel et vérifier que le nouveau déploiement atteint le statut **Ready**. Après une modification des réglages ou des variables, lancer un nouveau déploiement. Dans **Settings → Domains**, vérifier que `bmamoto.vercel.app` est associé au bon projet et à son environnement de production.
+
+### Erreur Vercel `404 NOT_FOUND`
+
+Cette erreur indique que Vercel ne trouve pas de ressource correspondant à l'URL. L'accueil existe dans `src/app/page.tsx` ; la page 404 de l'application affiche « Cette page a pris la route. ».
+
+1. Ouvrir l'URL unique du dernier déploiement **Ready** et tester `/` et `/motos` directement.
+2. Si ces pages fonctionnent sur l'URL unique mais pas sur le domaine principal, vérifier l'association du domaine au déploiement de production.
+3. Si les deux URLs échouent, vérifier les réglages ci-dessus et les logs de build : ils doivent montrer un build Next.js et la route `/`. Vérifier aussi les ressources du déploiement.
+4. Redéployer après correction et tester de nouveau les deux URLs.
+
+Référence : [diagnostic officiel Vercel de NOT_FOUND](https://vercel.com/docs/errors/not_found).
 
 ## 1. Prérequis
 
